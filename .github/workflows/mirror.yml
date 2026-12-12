@@ -1,0 +1,13 @@
+name: mirror
+on: workflow_dispatch
+permissions:
+  packages: write
+  contents: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: imjasonh/setup-crane@v0.4
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | crane auth login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: crane copy public.ecr.aws/whitecircle/halo:vllm-0.32.0 ghcr.io/whitehatd/halo:vllm-0.32.0
+      - run: crane digest public.ecr.aws/whitecircle/halo:vllm-0.32.0 && crane digest ghcr.io/whitehatd/halo:vllm-0.32.0
